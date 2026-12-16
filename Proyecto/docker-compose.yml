@@ -1,0 +1,16 @@
+# PostgreSQL para desarrollo. Los scripts de db/ se ejecutan solo la primera vez que se crea el volumen.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: tiendasw
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./db/01-creacion.sql:/docker-entrypoint-initdb.d/01-creacion.sql:ro
+      - ./db/02-llenado.sql:/docker-entrypoint-initdb.d/02-llenado.sql:ro
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:
