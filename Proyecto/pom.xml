@@ -18,12 +18,11 @@
     </properties>
 
     <dependencies>
-        <!-- Paso intermedio: API Java EE 8 (javax.*) para demostrar que el código original compila con Java 17.
-             El commit 2 de la fase 2 la reemplaza por jakarta.jakartaee-web-api 10.0.0 -->
+        <!-- Jakarta EE 10 Web Profile (Faces 4.0, CDI 4.0, Servlet 6.0). GlassFish 7 ya la incluye: alcance provided -->
         <dependency>
-            <groupId>javax</groupId>
-            <artifactId>javaee-web-api</artifactId>
-            <version>8.0.1</version>
+            <groupId>jakarta.platform</groupId>
+            <artifactId>jakarta.jakartaee-web-api</artifactId>
+            <version>10.0.0</version>
             <scope>provided</scope>
         </dependency>
         <!-- Driver JDBC actual (el original usaba postgresql-9.1-901.jdbc4.jar, de 2012) -->

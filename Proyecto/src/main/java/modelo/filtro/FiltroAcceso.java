@@ -1,9 +1,9 @@
 package modelo.filtro;
 import java.io.IOException;
 
-import javax.servlet.*;
-import javax.servlet.http.*;
-import javax.inject.Inject;
+import jakarta.servlet.*;
+import jakarta.servlet.http.*;
+import jakarta.inject.Inject;
 
 import modelo.jbs.Identificado;
 

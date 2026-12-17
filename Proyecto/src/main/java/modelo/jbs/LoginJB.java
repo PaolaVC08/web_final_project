@@ -2,11 +2,11 @@ package modelo.jbs;
 
 import modelo.Usuario;
 import java.io.Serializable;
-import javax.enterprise.context.RequestScoped;
-import javax.inject.Inject;
-import javax.inject.Named;
-import javax.faces.context.FacesContext;
-import javax.servlet.http.HttpSession;
+import jakarta.enterprise.context.RequestScoped;
+import jakarta.inject.Inject;
+import jakarta.inject.Named;
+import jakarta.faces.context.FacesContext;
+import jakarta.servlet.http.HttpSession;
 import modelo.Cliente;
 
 @Named("oLogin")
