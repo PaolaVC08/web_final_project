@@ -11,6 +11,7 @@ services:
     volumes:
       - ./db/01-creacion.sql:/docker-entrypoint-initdb.d/01-creacion.sql:ro
       - ./db/02-llenado.sql:/docker-entrypoint-initdb.d/02-llenado.sql:ro
+      - ./db/03-demo-catalogo.sql:/docker-entrypoint-initdb.d/03-demo-catalogo.sql:ro
       - pgdata:/var/lib/postgresql/data
 volumes:
   pgdata:

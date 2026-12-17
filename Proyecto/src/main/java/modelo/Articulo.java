@@ -1,7 +1,9 @@
 package modelo;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import java.util.Vector;
 
 public class Articulo implements java.io.Serializable {
@@ -100,6 +102,88 @@ public class Articulo implements java.io.Serializable {
         return arrRet;
     }
     
+    private static final String COLUMNAS = "clave, nombre, marca, fechaSalida, tipo, precio, existencia,"
+            + " requisitosHW, requisitosSW, descripcion, imagen, bajalogica";
+
+    /**
+     * Busca una página de artículos activos (bajalogica = 0) que cumplan el filtro,
+     * ordenados por clave.
+     * @param filtro criterios de búsqueda (null = sin criterios)
+     * @param pagina número de página (1 = primera). Si excede el total se ajusta a la última.
+     * @param tamanio artículos por página (mayor que cero)
+     */
+    public Pagina<Articulo> buscarPagina(FiltroArticulos filtro, int pagina, int tamanio) throws Exception {
+        if (tamanio < 1) {
+            throw new IllegalArgumentException("Articulo.buscarPagina: el tamaño de página debe ser mayor que cero");
+        }
+        FiltroArticulos oFiltro = (filtro == null) ? new FiltroArticulos() : filtro;
+        List<Object> params = new ArrayList<Object>();
+        String condiciones = oFiltro.construirCondiciones(params);
+        Vector<Object> rstTotal = null;
+        Vector<Object> rstPagina = null;
+        long total = 0;
+        int numero = Math.max(pagina, 1);
+
+        AccesoDatos oADp = new AccesoDatos();
+        oADp.conectar();
+        try {
+            rstTotal = oADp.ejecutarConsulta(
+                    "select count(*) from articulo where bajalogica = 0" + condiciones, params.toArray());
+            total = ((Double) ((Vector) rstTotal.elementAt(0)).elementAt(0)).longValue();
+            numero = Math.min(numero, Math.max(Pagina.totalPaginas(total, tamanio), 1));
+
+            List<Object> paramsPagina = new ArrayList<Object>(params);
+            paramsPagina.add(Integer.valueOf(tamanio));
+            paramsPagina.add(Long.valueOf((long) (numero - 1) * tamanio));
+            rstPagina = oADp.ejecutarConsulta(
+                    "select " + COLUMNAS + " from articulo where bajalogica = 0" + condiciones
+                    + " order by clave limit ? offset ?", paramsPagina.toArray());
+        } finally {
+            oADp.desconectar();
+        }
+
+        List<Articulo> lista = new ArrayList<Articulo>();
+        for (int i = 0; i < rstPagina.size(); i++) {
+            lista.add(desdeFila((Vector) rstPagina.elementAt(i)));
+        }
+        return new Pagina<Articulo>(lista, total, numero, tamanio);
+    }
+
+    /** @return los tipos distintos de los artículos activos, ordenados (para el filtro por tipo) */
+    public List<String> buscarTipos() throws Exception {
+        Vector<Object> rst = null;
+        AccesoDatos oADt = new AccesoDatos();
+        oADt.conectar();
+        try {
+            rst = oADt.ejecutarConsulta("select distinct tipo from articulo where bajalogica = 0 order by tipo");
+        } finally {
+            oADt.desconectar();
+        }
+        List<String> tipos = new ArrayList<String>();
+        for (int i = 0; i < rst.size(); i++) {
+            tipos.add((String) ((Vector) rst.elementAt(i)).elementAt(0));
+        }
+        return tipos;
+    }
+
+    /** Convierte una fila de COLUMNAS en un Articulo. */
+    private static Articulo desdeFila(Vector<Object> vRowTemp) {
+        Articulo oArt = new Articulo();
+        oArt.setClave(((String) vRowTemp.elementAt(0)));
+        oArt.setNombre(((String) vRowTemp.elementAt(1)));
+        oArt.setMarca(((String) vRowTemp.elementAt(2)));
+        oArt.setFechaSalida(((Date) vRowTemp.elementAt(3)));
+        oArt.setTipo(((String) vRowTemp.elementAt(4)));
+        oArt.setPrecio(((Float) vRowTemp.elementAt(5)).floatValue());
+        oArt.setExistencia(((Long) vRowTemp.elementAt(6)).intValue());
+        oArt.setRequisitosHW(((String) vRowTemp.elementAt(7)));
+        oArt.setRequisitosSW(((String) vRowTemp.elementAt(8)));
+        oArt.setDescripcion(((String) vRowTemp.elementAt(9)));
+        oArt.setImagen(((String) vRowTemp.elementAt(10)));
+        oArt.setBajaLogica(((Integer) vRowTemp.elementAt(11)).intValue());
+        return oArt;
+    }
+
     public boolean buscar() throws Exception {
         boolean bRet = false;
         Vector<Object> rst = null;

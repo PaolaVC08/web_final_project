@@ -79,6 +79,34 @@ public final class AccesoDatos {
     }
          
     /**
+     * Consulta parametrizada: los valores viajan como parámetros del PreparedStatement
+     * y nunca se concatenan al SQL, lo que evita la inyección SQL.
+     * Devuelve el mismo formato que ejecutarConsulta(String).
+     */
+    public synchronized Vector ejecutarConsulta(String psQuery, Object... pvParametros) throws Exception {
+        java.sql.PreparedStatement pstmt = null;
+        ResultSet rset = null;
+        Vector vrset = null;
+        try {
+            pstmt = oConexion.prepareStatement(psQuery);
+            for (int i = 0; i < pvParametros.length; i++) {
+                pstmt.setObject(i + 1, pvParametros[i]);
+            }
+            rset = pstmt.executeQuery();
+            ResultSetMetaData rsmd = rset.getMetaData();
+            vrset = convierteAVector(rset, rsmd, rsmd.getColumnCount());
+        } finally {
+            if (rset != null) {
+                rset.close();
+            }
+            if (pstmt != null) {
+                pstmt.close();
+            }
+        }
+        return vrset;
+    }
+
+    /**
      * Realiza una petición de modificación de datos, retornando
      * un int con el número de registros afectados.
      */
