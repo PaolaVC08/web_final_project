@@ -14,6 +14,37 @@
                 <p><h:outputText value="&nbsp;"/></p>
                 <p><br/><br/></p>
                 <div style="height:8px"></div>
+                <h:form id="filtros">
+                    <h:panelGrid columns="4" cellpadding="3">
+                        <h:outputLabel for="fNombre" value="Nombre"/>
+                        <h:inputText id="fNombre" styleClass="fondo2" value="#{oConsArticulos.filtro.nombre}"/>
+                        <h:outputLabel for="fMarca" value="Marca"/>
+                        <h:inputText id="fMarca" styleClass="fondo2" value="#{oConsArticulos.filtro.marca}"/>
+                        <h:outputLabel for="fTipo" value="Tipo"/>
+                        <h:selectOneMenu id="fTipo" styleClass="fondo2" value="#{oConsArticulos.filtro.tipo}">
+                            <f:selectItem itemLabel="Todos" itemValue="" noSelectionOption="true"/>
+                            <f:selectItems value="#{oConsArticulos.tipos}"/>
+                        </h:selectOneMenu>
+                        <h:outputLabel for="fPorPagina" value="Por p&aacute;gina"/>
+                        <h:selectOneMenu id="fPorPagina" styleClass="fondo2" value="#{oConsArticulos.tamanio}">
+                            <f:selectItem itemLabel="5" itemValue="5"/>
+                            <f:selectItem itemLabel="10" itemValue="10"/>
+                            <f:selectItem itemLabel="20" itemValue="20"/>
+                        </h:selectOneMenu>
+                        <h:outputLabel for="fPrecioMin" value="Precio m&iacute;nimo"/>
+                        <h:inputText id="fPrecioMin" styleClass="fondo2" value="#{oConsArticulos.filtro.precioMin}">
+                            <f:validateDoubleRange minimum="0"/>
+                        </h:inputText>
+                        <h:outputLabel for="fPrecioMax" value="Precio m&aacute;ximo"/>
+                        <h:inputText id="fPrecioMax" styleClass="fondo2" value="#{oConsArticulos.filtro.precioMax}">
+                            <f:validateDoubleRange minimum="0"/>
+                        </h:inputText>
+                    </h:panelGrid>
+                    <h:messages style="color:red" globalOnly="false"/>
+                    <h:commandButton styleClass="submit2" value="Buscar" action="#{oConsArticulos.buscar}"/>
+                    <h:commandButton styleClass="submit2" value="Limpiar" action="#{oConsArticulos.limpiar}" immediate="true"/>
+                </h:form>
+                <div style="height:8px"></div>
                 <h:form id="articulos">
                     <h:dataTable value="#{oConsArticulos.lista}" var="oArt" border="1" width="650px" styleClass="tablaCreada">
                         <h:column>
@@ -99,6 +130,17 @@
                             <f:setPropertyActionListener target="#{oEdicion.ope}" value="insertar" rendered="#{oIdentificado.administrador}"/>
                         </h:commandButton>
                     </tr>
+                </h:form>
+                <h:form id="paginador">
+                    <h:panelGroup rendered="#{!oConsArticulos.pagina.vacia}">
+                        <h:commandButton styleClass="submit2" value="&laquo; Anterior" action="#{oConsArticulos.anterior}"
+                                         disabled="#{!oConsArticulos.pagina.hayAnterior}"/>
+                        <h:outputText value=" P&aacute;gina #{oConsArticulos.pagina.numero} de #{oConsArticulos.pagina.totalPaginas} &middot; Art&iacute;culos #{oConsArticulos.pagina.desde} a #{oConsArticulos.pagina.hasta} de #{oConsArticulos.pagina.total} "/>
+                        <h:commandButton styleClass="submit2" value="Siguiente &raquo;" action="#{oConsArticulos.siguiente}"
+                                         disabled="#{!oConsArticulos.pagina.haySiguiente}"/>
+                    </h:panelGroup>
+                    <h:outputText style="color:red" value="No se encontraron art&iacute;culos con esos filtros."
+                                  rendered="#{oConsArticulos.pagina.vacia}"/>
                 </h:form>
                 <div style="height:10px"></div>
                 <div style="height:15px; width: 100%"></div>
