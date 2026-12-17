@@ -1,10 +1,10 @@
 package modelo.jbs;
 import modelo.Articulo;
 import java.io.Serializable;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.SessionScoped;
+import javax.enterprise.context.SessionScoped;
+import javax.inject.Named;
 
-@ManagedBean(name="oEdicion")
+@Named("oEdicion")
 @SessionScoped
 public class EdicionArticulo implements Serializable {
     private String sOpe = "";

@@ -2,18 +2,24 @@ package modelo.jbs;
 
 import modelo.Usuario;
 import java.io.Serializable;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.RequestScoped;
+import javax.enterprise.context.RequestScoped;
+import javax.inject.Inject;
+import javax.inject.Named;
 import javax.faces.context.FacesContext;
 import javax.servlet.http.HttpSession;
 import modelo.Cliente;
 
-@ManagedBean(name="oLogin")
+@Named("oLogin")
 @RequestScoped
 public class LoginJB implements Serializable {
     private static final long serialVersionUID = 1L;
     private String cve;
     private String pwd;
+
+    // Bean de sesión gestionado por CDI. Con @ManagedBean bastaba guardarlo en la HttpSession
+    // por nombre; con CDI hay que inyectarlo, si no la vista leería otra instancia vacía.
+    @Inject
+    private Identificado oIdentificado;
 
     public String getCve(){return cve;}
     public void setCve(String value){cve = value;}
@@ -21,28 +27,20 @@ public class LoginJB implements Serializable {
     public void setPwd(String value){pwd = value;}
 
     public String login() {
-        FacesContext facesContext = FacesContext.getCurrentInstance();
         Usuario oUsu = new Cliente();
         String sRet = "index";
-        Identificado oIdentificado;
 
         oUsu.setClave(cve);
         oUsu.setPsswd(pwd);
         try {
             if(oUsu.buscarCvePwd()) {
-                oIdentificado = new Identificado();
                 oIdentificado.setUsuario(oUsu);
-                HttpSession session = (HttpSession)facesContext.getExternalContext().getSession(false);
-                session.setAttribute("oIdentificado", oIdentificado);
             } else {
                 oUsu = new Usuario();
                 oUsu.setClave(cve);
                 oUsu.setPsswd(pwd);
                 if (oUsu.buscarCvePwd()){
-                    oIdentificado = new Identificado();
                     oIdentificado.setUsuario(oUsu);
-                    HttpSession session = (HttpSession)facesContext.getExternalContext().getSession(false);
-                    session.setAttribute("oIdentificado", oIdentificado);
                 } else {
                     sRet = "failure";
                 }
